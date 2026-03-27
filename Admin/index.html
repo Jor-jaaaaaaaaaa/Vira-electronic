@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vira Electronic - ระบบจัดการร้านค้า</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+<!-- ==================== LOGIN PAGE ==================== -->
+<div id="loginPage" class="login-page">
+    <div class="login-card">
+        <div class="login-logo">
+            <i class="fas fa-bolt"></i>
+            <h1>Vira Electronic</h1>
+            <p>ระบบจัดการร้านค้าอิเล็กทรอนิกส์</p>
+        </div>
+        <form id="loginForm" class="login-form">
+            <div class="form-group">
+                <label><i class="fas fa-user"></i> ชื่อผู้ใช้งาน</label>
+                <input type="text" id="loginUsername" placeholder="กรอกชื่อผู้ใช้งาน" required>
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-lock"></i> รหัสผ่าน</label>
+                <input type="password" id="loginPassword" placeholder="กรอกรหัสผ่าน" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">
+                <i class="fas fa-sign-in-alt"></i> เข้าสู่ระบบ
+            </button>
+        </form>
+        <div class="login-footer">
+            <p>ยังไม่เป็นสมาชิก? <a href="#" id="showRegister">สมัครสมาชิก</a></p>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== REGISTER MODAL ==================== -->
+<div id="registerModal" class="modal-overlay" style="display:none">
+    <div class="modal">
+        <div class="modal-header">
+            <h2><i class="fas fa-user-plus"></i> สมัครสมาชิก</h2>
+            <button class="modal-close" onclick="closeModal('registerModal')">&times;</button>
+        </div>
+        <form id="registerForm" class="modal-body">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>ชื่อ</label>
+                    <input type="text" id="regFirstName" placeholder="ชื่อ" required>
+                </div>
+                <div class="form-group">
+                    <label>นามสกุล</label>
+                    <input type="text" id="regLastName" placeholder="นามสกุล" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>อีเมล</label>
+                <input type="email" id="regEmail" placeholder="example@email.com" required>
+            </div>
+            <div class="form-group">
+                <label>เบอร์โทรศัพท์</label>
+                <input type="tel" id="regPhone" placeholder="0xx-xxx-xxxx" required>
+            </div>
+            <div class="form-group">
+                <label>ที่อยู่</label>
+                <textarea id="regAddress" rows="2" placeholder="ที่อยู่สำหรับจัดส่งสินค้า"></textarea>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>ชื่อผู้ใช้งาน</label>
+                    <input type="text" id="regUsername" placeholder="ชื่อผู้ใช้งาน" required>
+                </div>
+                <div class="form-group">
+                    <label>รหัสผ่าน</label>
+                    <input type="password" id="regPassword" placeholder="รหัสผ่าน" required>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('registerModal')">ยกเลิก</button>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-check"></i> ลงทะเบียน</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ==================== MAIN APPLICATION ==================== -->
+<div id="app" class="app-container" style="display:none">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <i class="fas fa-bolt"></i>
+            <span>Vira Electronic</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" data-page="dashboard">
+                <i class="fas fa-tachometer-alt"></i><span>แดชบอร์ด</span>
+            </a>
+            <div class="nav-section">ระบบจัดการ</div>
+            <a href="#" class="nav-item" data-page="users" data-roles="admin">
+                <i class="fas fa-users-cog"></i><span>จัดการบัญชีผู้ใช้งาน</span>
+            </a>
+            <a href="#" class="nav-item" data-page="products" data-roles="admin,staff">
+                <i class="fas fa-boxes-stacked"></i><span>จัดการทะเบียนสินค้า</span>
+            </a>
+            <a href="#" class="nav-item" data-page="members" data-roles="admin,staff">
+                <i class="fas fa-address-book"></i><span>จัดการทะเบียนสมาชิก</span>
+            </a>
+            <div class="nav-section">คลังสินค้า & การขาย</div>
+            <a href="#" class="nav-item" data-page="inbound" data-roles="admin,staff">
+                <i class="fas fa-truck-loading"></i><span>บันทึกการสั่งซื้อ/เติมสต็อก</span>
+            </a>
+            <a href="#" class="nav-item" data-page="sales" data-roles="admin,staff,member">
+                <i class="fas fa-shopping-cart"></i><span>ขายสินค้า</span>
+            </a>
+            <a href="#" class="nav-item" data-page="fulfillment" data-roles="admin,staff">
+                <i class="fas fa-shipping-fast"></i><span>จัดการข้อมูลการขาย</span>
+            </a>
+            <div class="nav-section">รายงาน</div>
+            <a href="#" class="nav-item" data-page="history" data-roles="admin,staff,member">
+                <i class="fas fa-history"></i><span>ตรวจสอบประวัติการสั่งซื้อ</span>
+            </a>
+            <a href="#" class="nav-item" data-page="reports" data-roles="admin">
+                <i class="fas fa-chart-bar"></i><span>รายงานผลการดำเนินงาน</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Bar -->
+        <header class="topbar">
+            <button id="sidebarToggle" class="sidebar-toggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="topbar-right">
+                <span class="user-info">
+                    <i class="fas fa-user-circle"></i>
+                    <span id="currentUser">Admin</span>
+                    <span id="currentRole" class="role-badge">admin</span>
+                </span>
+                <button id="logoutBtn" class="btn btn-sm btn-danger">
+                    <i class="fas fa-sign-out-alt"></i> ออกจากระบบ
+                </button>
+            </div>
+        </header>
+
+        <!-- Page Content Container -->
+        <div class="page-content">
+
+            <!-- ===== DASHBOARD ===== -->
+            <section id="page-dashboard" class="page active">
+                <div class="page-header">
+                    <h2><i class="fas fa-tachometer-alt"></i> แดชบอร์ด</h2>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card stat-blue">
+                        <div class="stat-icon"><i class="fas fa-box"></i></div>
+                        <div class="stat-info">
+                            <h3 id="statProducts">0</h3>
+                            <p>สินค้าทั้งหมด</p>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-green">
+                        <div class="stat-icon"><i class="fas fa-users"></i></div>
+                        <div class="stat-info">
+                            <h3 id="statMembers">0</h3>
+                            <p>สมาชิก</p>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-orange">
+                        <div class="stat-icon"><i class="fas fa-receipt"></i></div>
+                        <div class="stat-info">
+                            <h3 id="statOrders">0</h3>
+                            <p>คำสั่งซื้อ</p>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-red">
+                        <div class="stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                        <div class="stat-info">
+                            <h3 id="statLowStock">0</h3>
+                            <p>สินค้าใกล้หมด</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <div class="card-header"><h3><i class="fas fa-clock"></i> คำสั่งซื้อล่าสุด</h3></div>
+                        <div class="card-body">
+                            <table class="table">
+                                <thead><tr><th>เลขที่</th><th>ลูกค้า</th><th>ยอดรวม</th><th>สถานะ</th></tr></thead>
+                                <tbody id="dashRecentOrders"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3><i class="fas fa-exclamation-circle"></i> สินค้าใกล้หมดสต็อก</h3></div>
+                        <div class="card-body">
+                            <table class="table">
+                                <thead><tr><th>รหัส</th><th>ชื่อสินค้า</th><th>คงเหลือ</th><th>Reorder Point</th></tr></thead>
+                                <tbody id="dashLowStock"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== 4.1 USER ACCOUNTS ===== -->
+            <section id="page-users" class="page">
+                <div class="page-header">
+                    <h2><i class="fas fa-users-cog"></i> จัดการบัญชีผู้ใช้งานระบบ</h2>
+                    <button class="btn btn-primary" onclick="openModal('userModal', 'add')">
+                        <i class="fas fa-plus"></i> เพิ่มผู้ใช้งาน
+                    </button>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-toolbar">
+                            <input type="text" id="userSearch" class="search-input" placeholder="ค้นหาผู้ใช้งาน...">
+                        </div>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>ชื่อผู้ใช้งาน</th>
+                                    <th>ชื่อ-นามสกุล</th>
+                                    <th>อีเมล</th>
+                                    <th>บทบาท</th>
+                                    <th>สถานะ</th>
+                                    <th>จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- User Modal -->
+            <div id="userModal" class="modal-overlay" style="display:none">
+                <div class="modal">
+                    <div class="modal-header">
+                        <h2 id="userModalTitle"><i class="fas fa-user-plus"></i> เพิ่มผู้ใช้งาน</h2>
+                        <button class="modal-close" onclick="closeModal('userModal')">&times;</button>
+                    </div>
+                    <form id="userForm" class="modal-body">
+                        <input type="hidden" id="userId">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>ชื่อผู้ใช้งาน</label>
+                                <input type="text" id="userUsername" required>
+                            </div>
+                            <div class="form-group">
+                                <label>รหัสผ่าน</label>
+                                <input type="password" id="userPassword">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>ชื่อ</label>
+                                <input type="text" id="userFirstName" required>
+                            </div>
+                            <div class="form-group">
+                                <label>นามสกุล</label>
+                                <input type="text" id="userLastName" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>อีเมล</label>
+                                <input type="email" id="userEmail" required>
+                            </div>
+                            <div class="form-group">
+                                <label>บทบาท</label>
+                                <select id="userRole">
+                                    <option value="admin">ผู้ดูแลระบบ</option>
+                                    <option value="staff">พนักงาน</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>สถานะ</label>
+                            <select id="userStatus">
+                                <option value="active">ใช้งาน</option>
+                                <option value="inactive">ระงับ</option>
+                            </select>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" onclick="closeModal('userModal')">ยกเลิก</button>
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> บันทึก</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- ===== 4.2 PRODUCT CATALOG ===== -->
+            <section id="page-products" class="page">
+                <div class="page-header">
+                    <h2><i class="fas fa-boxes-stacked"></i> จัดการทะเบียนสินค้า</h2>
+                    <button class="btn btn-primary" onclick="openModal('productModal', 'add')">
+                        <i class="fas fa-plus"></i> เพิ่มสินค้า
+                    </button>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-toolbar">
+                            <input type="text" id="productSearch" class="search-input" placeholder="ค้นหาสินค้า...">
+                            <select id="productCategoryFilter" class="filter-select">
+                                <option value="">ทุกหมวดหมู่</option>
+                                <option value="เครื่องใช้ไฟฟ้า">เครื่องใช้ไฟฟ้า</option>
+                                <option value="อุปกรณ์อิเล็กทรอนิกส์">อุปกรณ์อิเล็กทรอนิกส์</option>
+                                <option value="อุปกรณ์เสริม">อุปกรณ์เสริม</option>
+                                <option value="สายไฟ/สายเคเบิล">สายไฟ/สายเคเบิล</option>
+                            </select>
+                        </div>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>รหัสสินค้า</th>
+                                    <th>ชื่อสินค้า</th>
+                                    <th>หมวดหมู่</th>
+                                    <th>ราคาขาย</th>
+                                    <th>สต็อก</th>
+                                    <th>Reorder Point</th>
+                                    <th>สถานะ</th>
+                                    <th>จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Product Modal -->
+            <div id="productModal" class="modal-overlay" style="display:none">
+                <div class="modal modal-lg">
+                    <div class="modal-header">
+                        <h2 id="productModalTitle"><i class="fas fa-box"></i> เพิ่มสินค้า</h2>
+                        <button class="modal-close" onclick="closeModal('productModal')">&times;</button>
+                    </div>
+                    <form id="productForm" class="modal-body">
+                        <input type="hidden" id="productId">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>รหัสสินค้า</label>
+                                <input type="text" id="productCode" required>
+                            </div>
+                            <div class="form-group">
+                                <label>ชื่อสินค้า</label>
+                                <input type="text" id="productName" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>หมวดหมู่</label>
+                                <select id="productCategory" required>
+                                    <option value="">-- เลือกหมวดหมู่ --</option>
+                                    <option value="เครื่องใช้ไฟฟ้า">เครื่องใช้ไฟฟ้า</option>
+                                    <option value="อุปกรณ์อิเล็กทรอนิกส์">อุปกรณ์อิเล็กทรอนิกส์</option>
+                                    <option value="อุปกรณ์เสริม">อุปกรณ์เสริม</option>
+                                    <option value="สายไฟ/สายเคเบิล">สายไฟ/สายเคเบิล</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>ยี่ห้อ</label>
+                                <input type="text" id="productBrand">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>รายละเอียดสินค้า</label>
+                            <textarea id="productDescription" rows="2"></textarea>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>ราคาทุน (บาท)</label>
+                                <input type="number" id="productCost" min="0" step="0.01" required>
+                            </div>
+                            <div class="form-group">
+                                <label>ราคาขาย (บาท)</label>
+                                <input type="number" id="productPrice" min="0" step="0.01" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>สต็อกปัจจุบัน</label>
+                                <input type="number" id="productStock" min="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Reorder Point</label>
+                                <input type="number" id="productReorder" min="0" required>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" onclick="closeModal('productModal')">ยกเลิก</button>
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> บันทึก</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- ===== 4.3 MEMBERS ===== -->
+            <section id="page-members" class="page">
+                <div class="page-header">
+                    <h2><i class="fas fa-address-book"></i> จัดการทะเบียนสมาชิก</h2>
+                    <button class="btn btn-primary" onclick="openModal('memberModal', 'add')">
+                        <i class="fas fa-plus"></i> เพิ่มสมาชิก
+                    </button>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-toolbar">
+                            <input type="text" id="memberSearch" class="search-input" placeholder="ค้นหาสมาชิก...">
+                        </div>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>รหัสสมาชิก</th>
+                                    <th>ชื่อ-นามสกุล</th>
+                                    <th>อีเมล</th>
+                                    <th>เบอร์โทร</th>
+                                    <th>วันที่สมัคร</th>
+                                    <th>สถานะ</th>
+                                    <th>จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="membersTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Member Modal -->
+            <div id="memberModal" class="modal-overlay" style="display:none">
+                <div class="modal">
+                    <div class="modal-header">
+                        <h2 id="memberModalTitle"><i class="fas fa-user-plus"></i> เพิ่มสมาชิก</h2>
+                        <button class="modal-close" onclick="closeModal('memberModal')">&times;</button>
+                    </div>
+                    <form id="memberForm" class="modal-body">
+                        <input type="hidden" id="memberId">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>ชื่อ</label>
+                                <input type="text" id="memberFirstName" required>
+                            </div>
+                            <div class="form-group">
+                                <label>นามสกุล</label>
+                                <input type="text" id="memberLastName" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>อีเมล</label>
+                                <input type="email" id="memberEmail" required>
+                            </div>
+                            <div class="form-group">
+                                <label>เบอร์โทรศัพท์</label>
+                                <input type="tel" id="memberPhone" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>ที่อยู่</label>
+                            <textarea id="memberAddress" rows="2"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>สถานะ</label>
+                            <select id="memberStatus">
+                                <option value="active">ใช้งาน</option>
+                                <option value="suspended">ระงับ</option>
+                            </select>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" onclick="closeModal('memberModal')">ยกเลิก</button>
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> บันทึก</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- ===== 4.4 INBOUND ORDERS / RESTOCKING ===== -->
+            <section id="page-inbound" class="page">
+                <div class="page-header">
+                    <h2><i class="fas fa-truck-loading"></i> บันทึกข้อมูลการสั่งซื้อ / เติมสต็อก</h2>
+                    <button class="btn btn-primary" onclick="openModal('inboundModal', 'add')">
+                        <i class="fas fa-plus"></i> บันทึกการสั่งซื้อ
+                    </button>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-toolbar">
+                            <input type="text" id="inboundSearch" class="search-input" placeholder="ค้นหาใบสั่งซื้อ...">
+                        </div>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>เลขที่ PO</th>
+                                    <th>ผู้จัดจำหน่าย</th>
+                                    <th>วันที่สั่ง</th>
+                                    <th>จำนวนรายการ</th>
+                                    <th>ยอดรวม</th>
+                                    <th>สถานะ</th>
+                                    <th>จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inboundTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Inbound Modal -->
+            <div id="inboundModal" class="modal-overlay" style="display:none">
+                <div class="modal modal-lg">
+                    <div class="modal-header">
+                        <h2 id="inboundModalTitle"><i class="fas fa-truck-loading"></i> บันทึกการสั่งซื้อสินค้า</h2>
+                        <button class="modal-close" onclick="closeModal('inboundModal')">&times;</button>
+                    </div>
+                    <form id="inboundForm" class="modal-body">
+                        <input type="hidden" id="inboundId">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>เลขที่ PO</label>
+                                <input type="text" id="inboundPO" required>
+                            </div>
+                            <div class="form-group">
+                                <label>ผู้จัดจำหน่าย</label>
+                                <input type="text" id="inboundSupplier" required>
+                            </div>
+                            <div class="form-group">
+                                <label>วันที่สั่ง</label>
+                                <input type="date" id="inboundDate" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>รายการสินค้า</label>
+                            <div id="inboundItems" class="items-list">
+                                <div class="item-row">
+                                    <select class="inbound-product" required>
+                                        <option value="">-- เลือกสินค้า --</option>
+                                    </select>
+                                    <input type="number" class="inbound-qty" placeholder="จำนวน" min="1" required>
+                                    <input type="number" class="inbound-cost" placeholder="ราคาต่อหน่วย" min="0" step="0.01" required>
+                                    <button type="button" class="btn btn-danger btn-sm" onclick="removeItemRow(this)">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="addInboundRow()">
+                                <i class="fas fa-plus"></i> เพิ่มรายการ
+                            </button>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" onclick="closeModal('inboundModal')">ยกเลิก</button>
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> บันทึก</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- ===== 4.5 SALES / CUSTOMER ORDERS ===== -->
+            <section id="page-sales" class="page">
+                <div class="page-header">
+                    <h2><i class="fas fa-shopping-cart"></i> ขายสินค้า / สั่งซื้อสินค้า</h2>
+                    <button class="btn btn-primary" onclick="openModal('salesModal', 'add')">
+                        <i class="fas fa-plus"></i> สร้างคำสั่งซื้อ
+                    </button>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-toolbar">
+                            <input type="text" id="salesSearch" class="search-input" placeholder="ค้นหาคำสั่งซื้อ...">
+                            <select id="salesStatusFilter" class="filter-select">
+                                <option value="">ทุกสถานะ</option>
+                                <option value="รอจัดส่ง">รอจัดส่ง</option>
+                                <option value="จัดส่งแล้ว">จัดส่งแล้ว</option>
+                                <option value="เสร็จสิ้น">เสร็จสิ้น</option>
+                                <option value="ยกเลิก">ยกเลิก</option>
+                            </select>
+                        </div>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>เลขที่คำสั่งซื้อ</th>
+                                    <th>ลูกค้า</th>
+                                    <th>วันที่สั่ง</th>
+                                    <th>จำนวนรายการ</th>
+                                    <th>ยอดรวม</th>
+                                    <th>สถานะ</th>
+                                    <th>จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="salesTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sales Modal -->
+            <div id="salesModal" class="modal-overlay" style="display:none">
+                <div class="modal modal-lg">
+                    <div class="modal-header">
+                        <h2 id="salesModalTitle"><i class="fas fa-shopping-cart"></i> สร้างคำสั่งซื้อ</h2>
+                        <button class="modal-close" onclick="closeModal('salesModal')">&times;</button>
+                    </div>
+                    <form id="salesForm" class="modal-body">
+                        <input type="hidden" id="salesId">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>ลูกค้า/สมาชิก</label>
+                                <select id="salesMember" required>
+                                    <option value="">-- เลือกลูกค้า --</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>วันที่สั่งซื้อ</label>
+                                <input type="date" id="salesDate" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>ที่อยู่จัดส่ง</label>
+                            <textarea id="salesAddress" rows="2"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>รายการสินค้า</label>
+                            <div id="salesItems" class="items-list">
+                                <div class="item-row">
+                                    <select class="sales-product" required>
+                                        <option value="">-- เลือกสินค้า --</option>
+                                    </select>
+                                    <input type="number" class="sales-qty" placeholder="จำนวน" min="1" required>
+                                    <span class="sales-price">฿0.00</span>
+                                    <button type="button" class="btn btn-danger btn-sm" onclick="removeItemRow(this)">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="addSalesRow()">
+                                <i class="fas fa-plus"></i> เพิ่มรายการ
+                            </button>
+                        </div>
+                        <div class="form-group">
+                            <label>หลักฐานการชำระเงิน</label>
+                            <input type="file" id="salesPaymentProof" accept="image/*">
+                        </div>
+                        <div class="order-summary">
+                            <strong>ยอดรวมทั้งสิ้น: <span id="salesTotal">฿0.00</span></strong>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" onclick="closeModal('salesModal')">ยกเลิก</button>
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-check"></i> ยืนยันคำสั่งซื้อ</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Sales Detail Modal -->
+            <div id="salesDetailModal" class="modal-overlay" style="display:none">
+                <div class="modal modal-lg">
+                    <div class="modal-header">
+                        <h2><i class="fas fa-file-invoice"></i> รายละเอียดคำสั่งซื้อ</h2>
+                        <button class="modal-close" onclick="closeModal('salesDetailModal')">&times;</button>
+                    </div>
+                    <div class="modal-body" id="salesDetailContent"></div>
+                </div>
+            </div>
+
+            <!-- ===== 4.6 ORDER FULFILLMENT ===== -->
+            <section id="page-fulfillment" class="page">
+                <div class="page-header">
+                    <h2><i class="fas fa-shipping-fast"></i> จัดการข้อมูลการขาย (Order Fulfillment)</h2>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-toolbar">
+                            <input type="text" id="fulfillmentSearch" class="search-input" placeholder="ค้นหาคำสั่งซื้อ...">
+                        </div>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>เลขที่คำสั่งซื้อ</th>
+                                    <th>ลูกค้า</th>
+                                    <th>วันที่สั่ง</th>
+                                    <th>ยอดรวม</th>
+                                    <th>สถานะ</th>
+                                    <th>Tracking</th>
+                                    <th>จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="fulfillmentTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Fulfillment Modal -->
+            <div id="fulfillmentModal" class="modal-overlay" style="display:none">
+                <div class="modal">
+                    <div class="modal-header">
+                        <h2><i class="fas fa-truck"></i> อัปเดตข้อมูลจัดส่ง</h2>
+                        <button class="modal-close" onclick="closeModal('fulfillmentModal')">&times;</button>
+                    </div>
+                    <form id="fulfillmentForm" class="modal-body">
+                        <input type="hidden" id="fulfillmentOrderId">
+                        <div class="form-group">
+                            <label>บริษัทขนส่ง</label>
+                            <select id="fulfillmentCourier" required>
+                                <option value="">-- เลือกบริษัทขนส่ง --</option>
+                                <option value="Kerry Express">Kerry Express</option>
+                                <option value="Flash Express">Flash Express</option>
+                                <option value="Thailand Post">ไปรษณีย์ไทย</option>
+                                <option value="J&T Express">J&T Express</option>
+                                <option value="Shopee Express">Shopee Express</option>
+                                <option value="Lazada Express">Lazada Express</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>หมายเลขพัสดุ (Tracking Number)</label>
+                            <input type="text" id="fulfillmentTracking" required placeholder="เช่น TH12345678901">
+                        </div>
+                        <div class="form-group">
+                            <label>วันที่จัดส่ง</label>
+                            <input type="date" id="fulfillmentShipDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label>หมายเหตุ</label>
+                            <textarea id="fulfillmentNotes" rows="2" placeholder="หมายเหตุเพิ่มเติม (ถ้ามี)"></textarea>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" onclick="closeModal('fulfillmentModal')">ยกเลิก</button>
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-shipping-fast"></i> ยืนยันจัดส่ง</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- ===== 4.7 ORDER HISTORY ===== -->
+            <section id="page-history" class="page">
+                <div class="page-header">
+                    <h2><i class="fas fa-history"></i> ตรวจสอบประวัติการสั่งซื้อ</h2>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-toolbar">
+                            <input type="text" id="historySearch" class="search-input" placeholder="ค้นหาด้วยชื่อลูกค้า / เลขที่คำสั่งซื้อ...">
+                            <input type="date" id="historyDateFrom" class="filter-date" title="ตั้งแต่วันที่">
+                            <input type="date" id="historyDateTo" class="filter-date" title="ถึงวันที่">
+                            <select id="historyStatusFilter" class="filter-select">
+                                <option value="">ทุกสถานะ</option>
+                                <option value="รอจัดส่ง">รอจัดส่ง</option>
+                                <option value="จัดส่งแล้ว">จัดส่งแล้ว</option>
+                                <option value="เสร็จสิ้น">เสร็จสิ้น</option>
+                                <option value="ยกเลิก">ยกเลิก</option>
+                            </select>
+                            <button class="btn btn-primary" onclick="searchHistory()">
+                                <i class="fas fa-search"></i> ค้นหา
+                            </button>
+                        </div>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>เลขที่คำสั่งซื้อ</th>
+                                    <th>ลูกค้า</th>
+                                    <th>วันที่สั่ง</th>
+                                    <th>รายการ</th>
+                                    <th>ยอดรวม</th>
+                                    <th>สถานะ</th>
+                                    <th>Tracking</th>
+                                    <th>ดูรายละเอียด</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== 4.8 REPORTS ===== -->
+            <section id="page-reports" class="page">
+                <div class="page-header">
+                    <h2><i class="fas fa-chart-bar"></i> รายงานผลการดำเนินงาน</h2>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="report-filters">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>ประเภทรายงาน</label>
+                                    <select id="reportType">
+                                        <option value="monthly-sales">รายงานสรุปยอดขายรายเดือน</option>
+                                        <option value="inventory">รายงานสินค้าคงคลังและจุดสั่งซื้อ</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>ตั้งแต่วันที่</label>
+                                    <input type="date" id="reportDateFrom">
+                                </div>
+                                <div class="form-group">
+                                    <label>ถึงวันที่</label>
+                                    <input type="date" id="reportDateTo">
+                                </div>
+                                <div class="form-group" style="align-self:flex-end">
+                                    <button class="btn btn-primary" onclick="generateReport()">
+                                        <i class="fas fa-cogs"></i> สร้างรายงาน
+                                    </button>
+                                    <button class="btn btn-secondary" onclick="printReport()">
+                                        <i class="fas fa-print"></i> พิมพ์
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Monthly Sales Report -->
+                <div id="reportMonthlySales" class="card report-output" style="display:none">
+                    <div class="card-header">
+                        <h3><i class="fas fa-chart-line"></i> รายงานสรุปยอดขายรายเดือน</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="report-summary-grid">
+                            <div class="report-stat">
+                                <span class="report-stat-value" id="rptTotalOrders">0</span>
+                                <span class="report-stat-label">คำสั่งซื้อทั้งหมด</span>
+                            </div>
+                            <div class="report-stat">
+                                <span class="report-stat-value" id="rptTotalRevenue">฿0</span>
+                                <span class="report-stat-label">ยอดขายรวม</span>
+                            </div>
+                            <div class="report-stat">
+                                <span class="report-stat-value" id="rptAvgOrder">฿0</span>
+                                <span class="report-stat-label">ยอดเฉลี่ย/คำสั่งซื้อ</span>
+                            </div>
+                            <div class="report-stat">
+                                <span class="report-stat-value" id="rptTopProduct">-</span>
+                                <span class="report-stat-label">สินค้าขายดีที่สุด</span>
+                            </div>
+                        </div>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>เดือน</th>
+                                    <th>จำนวนคำสั่งซื้อ</th>
+                                    <th>ยอดขาย</th>
+                                    <th>ต้นทุน</th>
+                                    <th>กำไรขั้นต้น</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reportSalesBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Inventory Report -->
+                <div id="reportInventory" class="card report-output" style="display:none">
+                    <div class="card-header">
+                        <h3><i class="fas fa-warehouse"></i> รายงานสินค้าคงคลังและจุดสั่งซื้อ (Reorder Point)</h3>
+                    </div>
+                    <div class="card-body">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>รหัสสินค้า</th>
+                                    <th>ชื่อสินค้า</th>
+                                    <th>หมวดหมู่</th>
+                                    <th>สต็อกปัจจุบัน</th>
+                                    <th>Reorder Point</th>
+                                    <th>สถานะ</th>
+                                    <th>แนะนำสั่งซื้อ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reportInventoryBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </div><!-- end .page-content -->
+    </main>
+</div><!-- end #app -->
+
+<!-- Toast Notification -->
+<div id="toast" class="toast"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

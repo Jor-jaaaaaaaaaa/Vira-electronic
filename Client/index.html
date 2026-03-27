@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vira Electronic - ร้านขายอุปกรณ์อิเล็กทรอนิกส์</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+<!-- ===== TOP BAR ===== -->
+<div class="topbar">
+    <div class="container topbar-inner">
+        <div class="topbar-left">
+            <span><i class="fas fa-phone"></i> 02-105-4757</span>
+            <span><i class="fas fa-envelope"></i> info@viraelectronic.com</span>
+            <span class="topbar-highlight"><i class="fas fa-bolt"></i> Vira Electronic ร้านขายอุปกรณ์อิเล็กทรอนิกส์ครบวงจร</span>
+        </div>
+        <div class="topbar-right">
+            <a href="#"><i class="fas fa-map-marker-alt"></i> ค้นหาร้านค้าใกล้คุณ</a>
+        </div>
+    </div>
+</div>
+
+<!-- ===== HEADER ===== -->
+<header class="header">
+    <div class="container header-inner">
+        <a href="#" class="logo" onclick="goHome()">
+            <i class="fas fa-bolt logo-icon"></i>
+            <span class="logo-text">VIRA<span class="logo-accent">ELECTRONIC</span></span>
+        </a>
+        <div class="header-search">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" id="searchInput" placeholder="ค้นหาสินค้า..." onkeyup="handleSearch(event)">
+        </div>
+        <div class="header-actions">
+            <div class="header-btn" id="accountBtn" onclick="toggleAccountMenu()">
+                <i class="fas fa-user"></i>
+                <span id="accountLabel">เข้าสู่ระบบ</span>
+            </div>
+            <div class="header-btn cart-btn" onclick="openCart()">
+                <i class="fas fa-shopping-bag"></i>
+                <span class="cart-count" id="cartCount">0</span>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- ===== NAVIGATION ===== -->
+<nav class="nav">
+    <div class="container nav-inner">
+        <button class="nav-category-btn" onclick="toggleCategoryDropdown()">
+            <i class="fas fa-th"></i> หมวดหมู่สินค้า <i class="fas fa-chevron-down"></i>
+        </button>
+        <div class="nav-category-dropdown" id="categoryDropdown">
+            <a href="#" onclick="filterByCategory('')"><i class="fas fa-border-all"></i> สินค้าทั้งหมด</a>
+            <a href="#" onclick="filterByCategory('เครื่องใช้ไฟฟ้า')"><i class="fas fa-plug"></i> เครื่องใช้ไฟฟ้า</a>
+            <a href="#" onclick="filterByCategory('อุปกรณ์อิเล็กทรอนิกส์')"><i class="fas fa-microchip"></i> อุปกรณ์อิเล็กทรอนิกส์</a>
+            <a href="#" onclick="filterByCategory('อุปกรณ์เสริม')"><i class="fas fa-headphones"></i> อุปกรณ์เสริม</a>
+            <a href="#" onclick="filterByCategory('สายไฟ/สายเคเบิล')"><i class="fas fa-ethernet"></i> สายไฟ/สายเคเบิล</a>
+        </div>
+        <div class="nav-links">
+            <a href="#" class="active" onclick="goHome()">หน้าแรก</a>
+            <a href="#" onclick="showAllProducts()">สินค้าทั้งหมด</a>
+            <a href="#" onclick="filterByCategory('เครื่องใช้ไฟฟ้า')">เครื่องใช้ไฟฟ้า</a>
+            <a href="#" onclick="filterByCategory('อุปกรณ์อิเล็กทรอนิกส์')">อิเล็กทรอนิกส์</a>
+            <a href="#" onclick="showPage('orders')">ตรวจสอบคำสั่งซื้อ</a>
+            <a href="#" onclick="showPage('contact')">ติดต่อเรา</a>
+        </div>
+    </div>
+</nav>
+
+<!-- ===== ACCOUNT DROPDOWN ===== -->
+<div class="account-dropdown" id="accountDropdown">
+    <!-- Guest state -->
+    <div id="guestMenu">
+        <h3>เข้าสู่ระบบ</h3>
+        <form id="clientLoginForm" onsubmit="handleClientLogin(event)">
+            <div class="form-group">
+                <input type="text" id="cLoginUser" placeholder="ชื่อผู้ใช้งาน" required>
+            </div>
+            <div class="form-group">
+                <input type="password" id="cLoginPass" placeholder="รหัสผ่าน" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">เข้าสู่ระบบ</button>
+        </form>
+        <div class="account-divider">หรือ</div>
+        <button class="btn btn-outline btn-block" onclick="openRegisterModal()">สมัครสมาชิก</button>
+    </div>
+    <!-- Logged in state -->
+    <div id="memberMenu" style="display:none">
+        <div class="member-info">
+            <i class="fas fa-user-circle"></i>
+            <div>
+                <strong id="memberDisplayName">-</strong>
+                <small>สมาชิก</small>
+            </div>
+        </div>
+        <a href="#" onclick="showPage('orders')"><i class="fas fa-box"></i> คำสั่งซื้อของฉัน</a>
+        <a href="#" onclick="clientLogout()"><i class="fas fa-sign-out-alt"></i> ออกจากระบบ</a>
+    </div>
+</div>
+
+<!-- ===== REGISTER MODAL ===== -->
+<div class="modal-overlay" id="registerModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h2><i class="fas fa-user-plus"></i> สมัครสมาชิก</h2>
+            <button class="modal-close" onclick="closeModal('registerModal')">&times;</button>
+        </div>
+        <form class="modal-body" onsubmit="handleClientRegister(event)">
+            <div class="form-row">
+                <div class="form-group"><label>ชื่อ</label><input type="text" id="regFirst" required></div>
+                <div class="form-group"><label>นามสกุล</label><input type="text" id="regLast" required></div>
+            </div>
+            <div class="form-group"><label>อีเมล</label><input type="email" id="regEmail" required></div>
+            <div class="form-group"><label>เบอร์โทรศัพท์</label><input type="tel" id="regPhone" required></div>
+            <div class="form-group"><label>ที่อยู่จัดส่ง</label><textarea id="regAddr" rows="2"></textarea></div>
+            <div class="form-row">
+                <div class="form-group"><label>ชื่อผู้ใช้งาน</label><input type="text" id="regUser" required></div>
+                <div class="form-group"><label>รหัสผ่าน</label><input type="password" id="regPass" required></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('registerModal')">ยกเลิก</button>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-check"></i> ลงทะเบียน</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ===== MAIN CONTENT ===== -->
+<main class="main">
+
+    <!-- HOME PAGE -->
+    <div id="page-home" class="page active">
+        <!-- Hero Banner -->
+        <div class="hero">
+            <div class="container">
+                <div class="hero-slider">
+                    <div class="hero-slide active" style="background: linear-gradient(135deg, #0f172a 0%, #1e40af 100%);">
+                        <div class="hero-content">
+                            <span class="hero-tag">SUMMER SALE 2026</span>
+                            <h1>อุปกรณ์อิเล็กทรอนิกส์<br>คุณภาพสูง ราคาโดน</h1>
+                            <p>พบกับสินค้าคุณภาพ รับประกันทุกชิ้น จัดส่งทั่วไทย</p>
+                            <button class="btn btn-accent" onclick="showAllProducts()">
+                                <i class="fas fa-shopping-cart"></i> เลือกซื้อเลย
+                            </button>
+                        </div>
+                        <div class="hero-visual">
+                            <i class="fas fa-tv hero-big-icon"></i>
+                        </div>
+                    </div>
+                    <div class="hero-slide" style="background: linear-gradient(135deg, #701a75 0%, #be185d 100%);">
+                        <div class="hero-content">
+                            <span class="hero-tag">PROMOTION</span>
+                            <h1>โปรโมชั่นพิเศษ<br>ลดสูงสุด 30%</h1>
+                            <p>สินค้าลดราคาพิเศษ เฉพาะเดือนนี้เท่านั้น</p>
+                            <button class="btn btn-accent" onclick="showAllProducts()">
+                                <i class="fas fa-tags"></i> ดูโปรโมชั่น
+                            </button>
+                        </div>
+                        <div class="hero-visual">
+                            <i class="fas fa-bolt hero-big-icon"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="hero-dots" id="heroDots"></div>
+            </div>
+        </div>
+
+        <!-- Features Bar -->
+        <div class="features-bar">
+            <div class="container features-grid">
+                <div class="feature-item">
+                    <i class="fas fa-truck-fast"></i>
+                    <div><strong>จัดส่งฟรี</strong><small>สั่งซื้อ ฿1,000 ขึ้นไป</small></div>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-shield-halved"></i>
+                    <div><strong>รับประกันสินค้า</strong><small>ทุกชิ้นมีประกัน</small></div>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-rotate-left"></i>
+                    <div><strong>คืนสินค้าได้</strong><small>ภายใน 7 วัน</small></div>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-headset"></i>
+                    <div><strong>บริการหลังการขาย</strong><small>ให้คำปรึกษาตลอด</small></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- New Products -->
+        <section class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2><i class="fas fa-fire"></i> สินค้าแนะนำ</h2>
+                    <a href="#" class="see-all" onclick="showAllProducts()">ดูทั้งหมด <i class="fas fa-arrow-right"></i></a>
+                </div>
+                <div class="product-grid" id="featuredProducts"></div>
+            </div>
+        </section>
+
+        <!-- Category Sections -->
+        <section class="section section-gray">
+            <div class="container">
+                <div class="section-header">
+                    <h2><i class="fas fa-plug"></i> เครื่องใช้ไฟฟ้า</h2>
+                    <a href="#" class="see-all" onclick="filterByCategory('เครื่องใช้ไฟฟ้า')">ดูทั้งหมด <i class="fas fa-arrow-right"></i></a>
+                </div>
+                <div class="product-grid" id="catElectrical"></div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2><i class="fas fa-microchip"></i> อุปกรณ์อิเล็กทรอนิกส์</h2>
+                    <a href="#" class="see-all" onclick="filterByCategory('อุปกรณ์อิเล็กทรอนิกส์')">ดูทั้งหมด <i class="fas fa-arrow-right"></i></a>
+                </div>
+                <div class="product-grid" id="catElectronics"></div>
+            </div>
+        </section>
+    </div>
+
+    <!-- PRODUCTS PAGE -->
+    <div id="page-products" class="page">
+        <div class="container">
+            <div class="breadcrumb">
+                <a href="#" onclick="goHome()">หน้าแรก</a> <i class="fas fa-chevron-right"></i> <span id="breadcrumbCategory">สินค้าทั้งหมด</span>
+            </div>
+            <div class="products-layout">
+                <aside class="products-sidebar">
+                    <div class="sidebar-card">
+                        <h3><i class="fas fa-filter"></i> หมวดหมู่</h3>
+                        <ul class="category-list" id="sidebarCategories">
+                            <li><a href="#" class="active" data-cat="" onclick="sidebarFilter(this, '')">สินค้าทั้งหมด</a></li>
+                            <li><a href="#" data-cat="เครื่องใช้ไฟฟ้า" onclick="sidebarFilter(this, 'เครื่องใช้ไฟฟ้า')">เครื่องใช้ไฟฟ้า</a></li>
+                            <li><a href="#" data-cat="อุปกรณ์อิเล็กทรอนิกส์" onclick="sidebarFilter(this, 'อุปกรณ์อิเล็กทรอนิกส์')">อุปกรณ์อิเล็กทรอนิกส์</a></li>
+                            <li><a href="#" data-cat="อุปกรณ์เสริม" onclick="sidebarFilter(this, 'อุปกรณ์เสริม')">อุปกรณ์เสริม</a></li>
+                            <li><a href="#" data-cat="สายไฟ/สายเคเบิล" onclick="sidebarFilter(this, 'สายไฟ/สายเคเบิล')">สายไฟ/สายเคเบิล</a></li>
+                        </ul>
+                    </div>
+                    <div class="sidebar-card">
+                        <h3><i class="fas fa-sort"></i> เรียงตาม</h3>
+                        <select id="sortSelect" onchange="applySort()">
+                            <option value="default">ค่าเริ่มต้น</option>
+                            <option value="price-asc">ราคา: ต่ำ → สูง</option>
+                            <option value="price-desc">ราคา: สูง → ต่ำ</option>
+                            <option value="name-asc">ชื่อ: ก → ฮ</option>
+                        </select>
+                    </div>
+                </aside>
+                <div class="products-main">
+                    <div class="products-topbar">
+                        <span id="productsCount">0 สินค้า</span>
+                    </div>
+                    <div class="product-grid" id="productsGrid"></div>
+                    <div class="no-products" id="noProducts" style="display:none">
+                        <i class="fas fa-box-open"></i>
+                        <p>ไม่พบสินค้าที่ค้นหา</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRODUCT DETAIL PAGE -->
+    <div id="page-detail" class="page">
+        <div class="container">
+            <div class="breadcrumb">
+                <a href="#" onclick="goHome()">หน้าแรก</a>
+                <i class="fas fa-chevron-right"></i>
+                <a href="#" onclick="showAllProducts()">สินค้า</a>
+                <i class="fas fa-chevron-right"></i>
+                <span id="detailBreadcrumb">-</span>
+            </div>
+            <div class="detail-layout">
+                <div class="detail-image">
+                    <div class="detail-image-main" id="detailImage">
+                        <i class="fas fa-box-open"></i>
+                    </div>
+                    <div class="detail-badge" id="detailBadge"></div>
+                </div>
+                <div class="detail-info">
+                    <span class="detail-category" id="detailCategory">-</span>
+                    <h1 id="detailName">-</h1>
+                    <div class="detail-meta">
+                        <span>แบรนด์: <strong id="detailBrand">-</strong></span>
+                        <span>รหัสสินค้า: <strong id="detailCode">-</strong></span>
+                    </div>
+                    <div class="detail-pricing">
+                        <span class="detail-price" id="detailPrice">฿0</span>
+                        <span class="detail-original" id="detailOriginal"></span>
+                        <span class="detail-discount-tag" id="detailDiscountTag"></span>
+                    </div>
+                    <div class="detail-stock" id="detailStock"></div>
+                    <p class="detail-description" id="detailDesc">-</p>
+                    <div class="detail-qty">
+                        <label>จำนวน</label>
+                        <div class="qty-control">
+                            <button onclick="changeDetailQty(-1)"><i class="fas fa-minus"></i></button>
+                            <input type="number" id="detailQty" value="1" min="1">
+                            <button onclick="changeDetailQty(1)"><i class="fas fa-plus"></i></button>
+                        </div>
+                    </div>
+                    <div class="detail-actions">
+                        <button class="btn btn-primary btn-lg" id="addToCartBtn" onclick="addToCartFromDetail()">
+                            <i class="fas fa-shopping-cart"></i> เพิ่มในตะกร้า
+                        </button>
+                        <button class="btn btn-accent btn-lg" id="buyNowBtn" onclick="buyNow()">
+                            <i class="fas fa-bolt"></i> ซื้อเลย
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CART PAGE -->
+    <div id="page-cart" class="page">
+        <div class="container">
+            <div class="breadcrumb">
+                <a href="#" onclick="goHome()">หน้าแรก</a> <i class="fas fa-chevron-right"></i> <span>ตะกร้าสินค้า</span>
+            </div>
+            <h2 class="page-title"><i class="fas fa-shopping-cart"></i> ตะกร้าสินค้า</h2>
+            <div class="cart-layout">
+                <div class="cart-items" id="cartItems">
+                    <div class="cart-empty" id="cartEmpty">
+                        <i class="fas fa-shopping-cart"></i>
+                        <p>ตะกร้าสินค้าว่างเปล่า</p>
+                        <button class="btn btn-primary" onclick="showAllProducts()">เลือกซื้อสินค้า</button>
+                    </div>
+                </div>
+                <div class="cart-summary" id="cartSummary" style="display:none">
+                    <div class="summary-card">
+                        <h3>สรุปคำสั่งซื้อ</h3>
+                        <div class="summary-row"><span>สินค้า</span><span id="summaryItems">0 ชิ้น</span></div>
+                        <div class="summary-row"><span>ยอดรวม</span><span id="summarySubtotal">฿0</span></div>
+                        <div class="summary-row"><span>ค่าจัดส่ง</span><span id="summaryShipping">฿0</span></div>
+                        <div class="summary-row total"><span>ยอดรวมทั้งสิ้น</span><span id="summaryTotal">฿0</span></div>
+                        <button class="btn btn-accent btn-block btn-lg" onclick="proceedCheckout()">
+                            <i class="fas fa-credit-card"></i> ดำเนินการสั่งซื้อ
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CHECKOUT PAGE -->
+    <div id="page-checkout" class="page">
+        <div class="container">
+            <div class="breadcrumb">
+                <a href="#" onclick="goHome()">หน้าแรก</a> <i class="fas fa-chevron-right"></i>
+                <a href="#" onclick="openCart()">ตะกร้า</a> <i class="fas fa-chevron-right"></i>
+                <span>ชำระเงิน</span>
+            </div>
+            <h2 class="page-title"><i class="fas fa-credit-card"></i> ชำระเงิน</h2>
+            <div class="checkout-layout">
+                <div class="checkout-form-area">
+                    <div class="checkout-card">
+                        <h3><i class="fas fa-map-marker-alt"></i> ข้อมูลจัดส่ง</h3>
+                        <form id="checkoutForm" onsubmit="placeOrder(event)">
+                            <div class="form-row">
+                                <div class="form-group"><label>ชื่อ</label><input type="text" id="coFirstName" required></div>
+                                <div class="form-group"><label>นามสกุล</label><input type="text" id="coLastName" required></div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group"><label>อีเมล</label><input type="email" id="coEmail" required></div>
+                                <div class="form-group"><label>เบอร์โทร</label><input type="tel" id="coPhone" required></div>
+                            </div>
+                            <div class="form-group"><label>ที่อยู่จัดส่ง</label><textarea id="coAddress" rows="3" required></textarea></div>
+                            <div class="form-group">
+                                <label>หลักฐานการชำระเงิน</label>
+                                <div class="payment-info">
+                                    <p><i class="fas fa-university"></i> โอนเงินผ่านธนาคาร:</p>
+                                    <p><strong>ธนาคารกสิกรไทย</strong> เลขที่บัญชี <strong>123-4-56789-0</strong></p>
+                                    <p>ชื่อบัญชี: <strong>บจก. วีระ อิเล็กทรอนิกส์</strong></p>
+                                </div>
+                                <input type="file" id="coPaymentProof" accept="image/*">
+                            </div>
+                            <button type="submit" class="btn btn-accent btn-block btn-lg">
+                                <i class="fas fa-check-circle"></i> ยืนยันคำสั่งซื้อ
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                <div class="checkout-summary">
+                    <div class="summary-card">
+                        <h3>สรุปคำสั่งซื้อ</h3>
+                        <div id="checkoutItemsList"></div>
+                        <hr>
+                        <div class="summary-row total"><span>ยอดรวม</span><span id="checkoutTotal">฿0</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ORDER SUCCESS -->
+    <div id="page-success" class="page">
+        <div class="container">
+            <div class="success-box">
+                <i class="fas fa-check-circle"></i>
+                <h2>สั่งซื้อสำเร็จ!</h2>
+                <p>เลขที่คำสั่งซื้อ: <strong id="successOrderNo">-</strong></p>
+                <p>สถานะ: <span class="badge badge-pending">รอจัดส่ง</span></p>
+                <p>ทางร้านจะตรวจสอบการชำระเงินและจัดส่งสินค้าให้คุณโดยเร็วที่สุด</p>
+                <div class="success-actions">
+                    <button class="btn btn-primary" onclick="showPage('orders')"><i class="fas fa-box"></i> ดูคำสั่งซื้อ</button>
+                    <button class="btn btn-secondary" onclick="goHome()"><i class="fas fa-home"></i> กลับหน้าแรก</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MY ORDERS PAGE -->
+    <div id="page-orders" class="page">
+        <div class="container">
+            <div class="breadcrumb">
+                <a href="#" onclick="goHome()">หน้าแรก</a> <i class="fas fa-chevron-right"></i> <span>คำสั่งซื้อของฉัน</span>
+            </div>
+            <h2 class="page-title"><i class="fas fa-box"></i> คำสั่งซื้อของฉัน</h2>
+            <div class="orders-search">
+                <input type="text" id="myOrderSearch" placeholder="ค้นหาด้วยเลขที่คำสั่งซื้อ..." onkeyup="renderMyOrders()">
+            </div>
+            <div id="myOrdersList"></div>
+        </div>
+    </div>
+
+    <!-- CONTACT PAGE -->
+    <div id="page-contact" class="page">
+        <div class="container">
+            <div class="breadcrumb">
+                <a href="#" onclick="goHome()">หน้าแรก</a> <i class="fas fa-chevron-right"></i> <span>ติดต่อเรา</span>
+            </div>
+            <h2 class="page-title"><i class="fas fa-phone-alt"></i> ติดต่อเรา</h2>
+            <div class="contact-grid">
+                <div class="contact-card">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <h3>ที่อยู่</h3>
+                    <p>123 ถ.ลาดพร้าว แขวงจอมพล<br>เขตจตุจักร กรุงเทพฯ 10900</p>
+                </div>
+                <div class="contact-card">
+                    <i class="fas fa-phone"></i>
+                    <h3>โทรศัพท์</h3>
+                    <p>02-105-4757<br>081-234-5678</p>
+                </div>
+                <div class="contact-card">
+                    <i class="fas fa-envelope"></i>
+                    <h3>อีเมล</h3>
+                    <p>info@viraelectronic.com<br>support@viraelectronic.com</p>
+                </div>
+                <div class="contact-card">
+                    <i class="fas fa-clock"></i>
+                    <h3>เวลาทำการ</h3>
+                    <p>จันทร์ - เสาร์<br>09:00 - 19:00 น.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+    <div class="container footer-grid">
+        <div class="footer-col">
+            <div class="footer-logo">
+                <i class="fas fa-bolt"></i> VIRA<span>ELECTRONIC</span>
+            </div>
+            <p>ร้านขายอุปกรณ์อิเล็กทรอนิกส์ครบวงจร สินค้าคุณภาพ ราคาดี บริการหลังการขายเยี่ยม</p>
+        </div>
+        <div class="footer-col">
+            <h4>เมนูหลัก</h4>
+            <a href="#" onclick="goHome()">หน้าแรก</a>
+            <a href="#" onclick="showAllProducts()">สินค้าทั้งหมด</a>
+            <a href="#" onclick="showPage('orders')">ตรวจสอบคำสั่งซื้อ</a>
+            <a href="#" onclick="showPage('contact')">ติดต่อเรา</a>
+        </div>
+        <div class="footer-col">
+            <h4>หมวดหมู่สินค้า</h4>
+            <a href="#" onclick="filterByCategory('เครื่องใช้ไฟฟ้า')">เครื่องใช้ไฟฟ้า</a>
+            <a href="#" onclick="filterByCategory('อุปกรณ์อิเล็กทรอนิกส์')">อุปกรณ์อิเล็กทรอนิกส์</a>
+            <a href="#" onclick="filterByCategory('อุปกรณ์เสริม')">อุปกรณ์เสริม</a>
+            <a href="#" onclick="filterByCategory('สายไฟ/สายเคเบิล')">สายไฟ/สายเคเบิล</a>
+        </div>
+        <div class="footer-col">
+            <h4>ติดตามเรา</h4>
+            <div class="social-links">
+                <a href="#"><i class="fab fa-facebook"></i></a>
+                <a href="#"><i class="fab fa-line"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-youtube"></i></a>
+            </div>
+            <div class="payment-icons">
+                <span><i class="fas fa-university"></i> โอนเงิน</span>
+                <span><i class="fas fa-qrcode"></i> PromptPay</span>
+            </div>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <div class="container">
+            &copy; 2026 Vira Electronic - สงวนลิขสิทธิ์ทุกประการ
+        </div>
+    </div>
+</footer>
+
+<!-- Toast -->
+<div id="toast" class="toast"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
